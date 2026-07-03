@@ -1,0 +1,67 @@
+version: 2
+
+sources:
+  - name: union_bank
+    database: Union_Bank
+    schema: dbo
+    tables:
+      - name: customer
+        identifier: Customer
+        description: "Customer master data"
+        columns:
+          - name: customer_id
+            description: "Unique customer identifier"
+          - name: first_name
+            description: "Customer first name"
+          - name: last_name
+            description: "Customer last name"
+          - name: email
+            description: "Customer email address"
+          - name: state
+            description: "Customer state"
+          - name: age
+            description: "Customer age"
+          - name: gender
+            description: "Customer gender"
+          - name: bd
+            description: "Customer birth date"
+      - name: customer_phones
+        identifier: Customer_Phones
+        description: "Customer phone numbers"
+        columns:
+          - name: mobile_number
+            description: "Customer mobile number"
+          - name: customer_id
+            description: "Customer identifier"
+      - name: account
+        identifier: Account
+        description: "Customer account details"
+        columns:
+          - name: customer_id
+            description: "Customer identifier"
+          - name: account_number
+            description: "Account number"
+          - name: account_type
+            description: "Account type"
+          - name: balance
+            description: "Account balance"
+          - name: status
+            description: "Account status"
+          - name: branch_id
+            description: "Branch identifier"
+      - name: card
+        identifier: Card
+        description: "Customer card details"
+        columns:
+          - name: cardnumber
+            description: "Card number"
+          - name: card_type
+            description: "Card type"
+          - name: card_status
+            description: "Card status"
+          - name: expiry_date
+            description: "Card expiration date"
+          - name: csv
+            description: "Card security value"
+          - name: account_number
+            description: "Linked account number"
