@@ -1,0 +1,109 @@
+version: 2
+
+models:
+  - name: dimDate
+    description: "Date dimension - SCD Type 0 (Static). Pre-populated reference table covering 2000-2030. Never updated."
+    materialized: table
+    columns:
+      - name: DateSK
+        description: "Primary Key - Date surrogate key in YYYYMMDD format (e.g., 20240315)"
+        data_tests:
+          - unique
+          - not_null
+      - name: Date
+        description: "Full date value"
+      - name: Day
+        description: "Day of month (SCD Type 0 - Fixed)"
+      - name: DaySuffix
+        description: "Day suffix: st, nd, rd, th (SCD Type 0 - Fixed)"
+      - name: DayOfWeek
+        description: "Day of week number (SCD Type 0 - Fixed)"
+      - name: DOWInMonth
+        description: "Day of week in month (SCD Type 0 - Fixed)"
+      - name: DayOfYear
+        description: "Day of year (SCD Type 0 - Fixed)"
+      - name: WeekOfYear
+        description: "Week of year (SCD Type 0 - Fixed)"
+      - name: WeekOfMonth
+        description: "Week of month (SCD Type 0 - Fixed)"
+      - name: Month
+        description: "Month number 1-12 (SCD Type 0 - Fixed)"
+      - name: MonthName
+        description: "Month name (SCD Type 0 - Fixed)"
+      - name: Quarter
+        description: "Quarter number 1-4 (SCD Type 0 - Fixed)"
+      - name: QuarterName
+        description: "Quarter name Q1-Q4 (SCD Type 0 - Fixed)"
+      - name: Year
+        description: "4-digit year (SCD Type 0 - Fixed)"
+      - name: StandardDate
+        description: "Formatted date string (SCD Type 0 - Fixed)"
+      - name: HolidayText
+        description: "Holiday description if applicable (SCD Type 0 - Fixed)"
+
+  - name: customer_account
+    description: "SCD Type 2 dimension for customer and account details"
+    columns:
+        - name: Customer_SK
+          description: "Primary Key - Surrogate key (generated via SHA2_256)"
+          tests:
+            - unique
+            - not_null
+        - name: IsCurrent
+          description: "SCD Type 2 - Flag indicating current version"
+          tests:
+            - accepted_values:
+                values: [0, 1]
+    tests:
+        - dbt_utils.unique_combination_of_columns:
+            combination_of_columns:
+              - Customer_BK
+              - Accountnumber
+              - StartDate
+
+  - name: dim_atm_branch
+    description: "SCD Type 2 dimension for ATM and Branch details"
+    columns:
+      - name: Atm_SK
+        description: "Primary Key - Surrogate key (generated via SHA2_256)"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_transaction
+    description: "SCD Type 2 dimension for Transaction Types"
+    columns:
+      - name: Transaction_SK
+        description: "Primary Key - Surrogate key (generated via SHA2_256)"
+        tests:
+          - unique
+          - not_null
+
+  - name: factTransaction
+    description: |
+      Transaction Fact Table - INCREMENTAL Load.
+      Stores atomic transaction details with surrogate key foreign keys.
+      Uses watermark pattern to load only new transactions since last run.
+      Rows are never updated after insertion (append-only pattern).
+    materialized: incremental
+    unique_key: Transactionbk
+    columns:
+          - name: AtmId
+            description: "Foreign Key linking to dim_atm_branch"
+            tests:
+              - not_null
+              - relationships:
+                  to: ref('dim_atm_branch')
+                  field: Atm_SK
+
+          - name: TransactionTypeID
+            tests:
+              - not_null
+              - relationships:
+                  to: ref('dim_transaction')
+                  field: Transaction_SK
+
+          - name: Amount
+            tests:
+              - dbt_expectations.expect_column_values_to_be_between:
+                  min_value: 0.01

@@ -65,3 +65,79 @@ sources:
             description: "Card security value"
           - name: account_number
             description: "Linked account number"
+      - name: transactions
+        identifier: Transactions
+        description: "Transaction details"
+        columns:
+          - name: transaction_id
+            description: "Unique transaction identifier"
+          - name: transaction_type_id
+            description: "Transaction type identifier"
+          - name: amount
+            description: "Transaction amount"
+          - name: transaction_date
+            description: "Date of transaction"
+          - name: account_number
+            description: "Account number associated with transaction"
+          - name: atm_id
+            description: "ATM identifier"
+          - name: created_at
+            description: "Record creation timestamp"
+          - name: transaction_type
+            description: "Transaction type description"
+      - name: atm
+        identifier: Atm
+        description: "ATM master data"
+        columns:
+          - name: atm_id
+            description: "Unique ATM identifier"
+          - name: location
+            description: "ATM location"
+          - name: atm_status
+            description: "ATM status"
+          - name: branch_id
+            description: "Branch identifier"
+      - name: branch
+        identifier: Branch
+        description: "Branch master data"
+        columns:
+          - name: branch_id
+            description: "Unique branch identifier"
+          - name: branch_name
+            description: "Branch name"
+      - name: dimdate
+        identifier: DimDate
+        description: "Date dimension table"
+        columns:
+          - name: date_sk
+            description: "Date surrogate key"
+          - name: date
+            description: "Actual date"
+          - name: day
+            description: "Day of month"
+          - name: day_suffix
+            description: "Day suffix (st, nd, rd, th)"
+          - name: day_of_week
+            description: "Day of week"
+          - name: dow_in_month
+            description: "Day of week in month"
+          - name: day_of_year
+            description: "Day of year"
+          - name: week_of_year
+            description: "Week of year"
+          - name: week_of_month
+            description: "Week of month"
+          - name: month
+            description: "Month number"
+          - name: month_name
+            description: "Month name"
+          - name: quarter
+            description: "Quarter number"
+          - name: quarter_name
+            description: "Quarter name"
+          - name: year
+            description: "Year"
+          - name: standard_date
+            description: "Standard formatted date"
+          - name: holiday_text
+            description: "Holiday description if applicable"
